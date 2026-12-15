@@ -1,854 +1,706 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-
 <head>
-  <title>网址导航</title>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link href="./static/css/bootstrap.min.css" rel="stylesheet">
-  <script src="./static/js/echarts/echarts.js" defer></script>
-  <style>
-    /* ── 字体 ── */
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网址导航 — NAV.INDEX</title>
+<meta name="description" content="个人网址导航索引，24 个站点，3 个分区。">
+<link rel="icon" href="./favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=JetBrains+Mono:wght@400;700&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════
+   配色沿用原版：冷灰白底 + 深靛蓝文字 + 靛紫点缀，卡片用原版高饱和色
+   ══════════════════════════════════════════════════════ */
+:root {
+  --paper:    #f5f6fa;
+  --paper-2:  #ffffff;
+  --ink:      #1a1a2e;
+  --ink-soft: #3d3d5c;
+  --dim:      #8a8aa3;
+  --rule:     rgba(26, 26, 46, .1);
+  --red:      #667eea;
 
-    /* ── CSS 变量 ── */
-    :root {
-      --primary: #667eea;
-      --primary-dark: #5568d9;
-      --accent: #764ba2;
-      --radius: 0.75rem;
-      --radius-sm: 0.5rem;
-      --ease: cubic-bezier(0.4, 0, 0.2, 1);
-    }
+  --f-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --f-num:   'Fraunces', 'Noto Serif SC', Georgia, serif;
+  --f-mono:  'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
 
-    *, *::before, *::after { box-sizing: border-box; }
+  --pad: clamp(1rem, 3.2vw, 2.75rem);
+  --max: 1480px;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --radius: 14px;
+}
 
-    body {
-      min-height: 100vh;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-      background: #f5f6fa;
-      background-image:
-        radial-gradient(ellipse at 20% 0%, rgba(102,126,234,0.08) 0%, transparent 60%),
-        radial-gradient(ellipse at 80% 100%, rgba(118,75,162,0.06) 0%, transparent 60%);
-    }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 
-    a { text-decoration: none; color: inherit; }
+body {
+  margin: 0;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 15% 0%, rgba(102, 126, 234, .1) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 100%, rgba(118, 75, 162, .08) 0%, transparent 55%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--red); color: var(--paper); }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
-    /* ── 顶部流光条 ── */
-    body > .top-bar {
-      height: 4px;
-      background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #4facfe, #667eea);
-      background-size: 300% 100%;
-      animation: barFlow 8s linear infinite;
-    }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
 
-    @keyframes barFlow {
-      0%   { background-position: 0% 0%; }
-      100% { background-position: 300% 0%; }
-    }
+.lab {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.lab b { color: var(--ink); font-weight: 700; }
 
-    /* ── 主容器 ── */
-    .container {
-      max-width: 1200px;
-      margin: 0 auto 2rem;
-      background: rgba(255,255,255,0.85);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-radius: 0 0 1rem 1rem;
-      padding: 2rem 2rem 1.5rem;
-      box-shadow:
-        0 1px 3px rgba(0,0,0,0.04),
-        0 8px 32px rgba(0,0,0,0.06);
-    }
+/* ══════════════ HERO ══════════════ */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 0 2.5rem;
+  align-items: end;
+  padding: clamp(1.25rem, 2.6vw, 2.25rem) var(--pad) clamp(1rem, 2vw, 1.5rem);
+}
+.anniv {
+  grid-column: 1 / -1;
+  margin: 0 0 clamp(1rem, 2vw, 1.5rem);
+  text-align: center;
+  font-family: var(--f-serif);
+  font-weight: 900;
+  font-size: clamp(1.45rem, 4.6vw, 3.9rem);
+  line-height: 1.02;
+  letter-spacing: -.01em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.anniv b {
+  font-family: var(--f-num);
+  font-weight: 900;
+  font-size: 1.32em;
+  color: var(--red);
+  margin: 0 .14em;
+  font-variant-numeric: tabular-nums;
+}
 
-    /* ── 头部 ── */
-    .page-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-      padding-bottom: 1.25rem;
-      border-bottom: 1px solid rgba(0,0,0,0.05);
-    }
+.hero > * { min-width: 0; }
+.now { justify-self: end; text-align: right; }
+.now__time {
+  font-family: var(--f-num);
+  font-weight: 900;
+  font-size: clamp(2.6rem, 5.4vw, 4.8rem);
+  line-height: .85;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.now__time i { font-style: normal; color: var(--dim); margin: 0 .04em; }
+.now__time small {
+  font-size: .34em;
+  color: var(--red);
+  margin-left: .3em;
+  letter-spacing: 0;
+}
+.now__meta { margin-top: .6rem; }
+.now__meta b { font-family: var(--f-num); font-weight: 900; color: var(--red); font-size: 1.25em; }
 
-    .page-header-left {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-    }
+/* 搜索：原版圆角白底输入框 + 靛紫聚焦环 */
+.search { margin-top: 0; max-width: 560px; }
+.search__row {
+  display: flex;
+  align-items: stretch;
+  border: 2px solid #e3e6f0;
+  border-radius: var(--radius);
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(26, 26, 46, .05);
+  transition: border-color .2s, box-shadow .2s;
+}
+.search__row:focus-within {
+  border-color: var(--red);
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, .16), 0 6px 20px rgba(102, 126, 234, .12);
+}
+.search__key {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  flex: none;
+  color: #b0b4c8;
+  font-family: var(--f-mono);
+  font-size: 15px;
+  font-weight: 700;
+  transition: color .2s;
+}
+.search__row:focus-within .search__key { color: var(--red); }
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0 .6rem;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--f-serif);
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+.search input::placeholder { color: #b6bacb; }
+.search__go {
+  flex: none;
+  border: 0;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  padding: 0 20px;
+  cursor: pointer;
+  transition: filter .18s;
+}
+.search__go:hover { filter: brightness(.9); }
 
-    .page-logo {
-      width: 42px;
-      height: 42px;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-      flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(102,126,234,0.3);
-    }
+/* ══════════════ 分区：左页边 + 右卡片 ══════════════ */
+.section {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 0 2.25rem;
+  padding: clamp(1.1rem, 2vw, 1.6rem) 0 clamp(1.3rem, 2.2vw, 1.8rem);
+  border-bottom: 1px solid var(--rule);
+}
+.section__side { display: flex; flex-direction: column; gap: .2rem; }
+.section__no {
+  font-family: var(--f-num);
+  font-weight: 900;
+  font-size: 2.5rem;
+  line-height: .8;
+  color: var(--red);
+  letter-spacing: -.02em;
+}
+.section__name {
+  margin: .35rem 0 0;
+  font-family: var(--f-serif);
+  font-weight: 900;
+  font-size: 1.55rem;
+  line-height: 1.1;
+}
+.section__count { margin-top: .35rem; }
 
-    .page-title {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: #1a1a2e;
-      margin: 0;
-      letter-spacing: -0.02em;
-    }
+/* 卡片：原版高饱和纯色 + 白字 + 圆角 + hover 上浮 */
+.entries {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+.entry {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(26, 26, 46, .08);
+  transition: transform .28s var(--ease), box-shadow .28s var(--ease);
+  will-change: transform;
+}
+.entry a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 1.2rem;
+  height: 100%;
+  min-height: 104px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  color: #fff;
+}
+/* 左上角高光 + 右下角暗角，让纯色块有体积感，白字更清楚 */
+.entry a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, .22) 100%);
+  pointer-events: none;
+}
+.entry a::after {
+  content: '';
+  position: absolute;
+  right: -18px;
+  bottom: -18px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  pointer-events: none;
+  transition: transform .4s var(--ease), background .4s var(--ease);
+}
+.entry__no {
+  position: absolute;
+  left: .85rem;
+  top: .7rem;
+  z-index: 1;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: rgba(255, 255, 255, .62);
+  transition: color .18s;
+}
+.entry__name {
+  position: relative;
+  z-index: 1;
+  font-family: var(--f-serif);
+  font-weight: 900;
+  font-size: 1.28rem;
+  line-height: 1.25;
+  letter-spacing: .02em;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .28);
+  word-break: break-word;
+  transition: transform .28s var(--ease);
+}
+.entry:hover, .entry:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(26, 26, 46, .2);
+}
+.entry:hover a::after, .entry:focus-within a::after { transform: scale(1.9); background: rgba(255, 255, 255, .16); }
+.entry:hover .entry__no, .entry:focus-within .entry__no { color: #fff; }
+.entry:hover .entry__name, .entry:focus-within .entry__name { transform: scale(1.05); }
+.entry:active { transform: translateY(-1px) scale(.98); }
 
-    .page-subtitle {
-      font-size: 0.78rem;
-      color: #9ca3af;
-      font-weight: 500;
-      margin-top: 0.05rem;
-    }
+.entry.is-hidden, .section.is-hidden { display: none; }
 
-    /* ── 搜索框 ── */
-    .search-box {
-      position: relative;
-      flex: 1;
-      max-width: 420px;
-      min-width: 200px;
-    }
+/* 入场：用 translate 而非 transform，避免 fill-mode 压掉卡片的 hover 位移 */
+.reveal { opacity: 0; translate: 0 10px; }
+.reveal.in { animation: rise .5s var(--ease) forwards; animation-delay: var(--d, 0ms); }
+@keyframes rise { to { opacity: 1; translate: none; } }
 
-    .search-box input {
-      width: 100%;
-      height: 44px;
-      padding: 0 2.8rem 0 2.8rem;
-      border: 2px solid #e5e7eb;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-family: inherit;
-      color: #1f2937;
-      background: #f9fafb;
-      outline: none;
-      transition: all 0.25s var(--ease);
-    }
+.empty {
+  display: none;
+  padding: 2.25rem 0 2.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.empty.on { display: block; }
+.empty__code {
+  font-family: var(--f-num);
+  font-weight: 900;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  line-height: .9;
+  color: var(--red);
+  letter-spacing: -.02em;
+}
+.empty p { margin: .6rem 0 0; color: var(--dim); font-size: .95rem; }
+.empty p b { color: var(--ink); }
 
-    .search-box input:focus {
-      border-color: var(--primary);
-      background: #fff;
-      box-shadow:
-        0 0 0 4px rgba(102,126,234,0.1),
-        0 4px 16px rgba(102,126,234,0.08);
-    }
+/* ══════════════ 尾部：仪表 / 图版 / 版权页 ══════════════ */
+.deck {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 4.4fr) minmax(0, 3.6fr);
+  gap: 2.25rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(1.5rem, 3vw, 2.25rem);
+}
+.panel__head {
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+  padding-bottom: .5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1.5px solid var(--ink);
+}
+.panel__head .sp { margin-left: auto; }
 
-    .search-box input::placeholder {
-      color: #c0c0c8;
-    }
+.gauge { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; }
+.gauge__tick { stroke: rgba(22, 21, 15, .3); stroke-width: 2; }
+.gauge__tick--major { stroke: var(--ink); stroke-width: 2.5; }
+.gauge__arc { fill: none; stroke: var(--rule); stroke-width: 9; }
+.gauge__arc--live { fill: none; stroke: var(--red); stroke-width: 9; }
+.gauge__needle { stroke: var(--ink); stroke-width: 3.5; stroke-linecap: square; transition: transform .9s cubic-bezier(.34,1.4,.5,1); transform-origin: 200px 200px; }
+.gauge__hub { fill: var(--ink); }
+.gauge__num { font-family: var(--f-num); font-weight: 900; font-size: 62px; fill: var(--ink); }
+.gauge__lab { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14em; fill: var(--dim); }
 
-    .search-icon {
-      position: absolute;
-      left: 0.8rem;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 18px;
-      height: 18px;
-      pointer-events: none;
-      color: #b0b4c0;
-      transition: color 0.25s var(--ease);
-    }
+.plates { display: flex; gap: 1rem; }
+.plate {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 172px;
+  aspect-ratio: 3 / 4;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  overflow: hidden;
+}
+.plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 38%;
+  filter: grayscale(1) contrast(1.1) brightness(1.34);
+  transition: filter .4s var(--ease), transform .5s var(--ease);
+}
+.plate:first-child img { object-position: 50% 100%; }
+.plate:hover img { filter: none; transform: scale(1.04); }
+.plate__tag {
+  position: absolute;
+  left: 0; bottom: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--f-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  padding: 3px 8px;
+}
 
-    .search-box:focus-within .search-icon {
-      color: var(--primary);
-    }
+.colophon { font-size: .9rem; }
+.colophon dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .45rem 1rem; }
+.colophon dt {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding-top: .18rem;
+}
+.colophon dd { margin: 0; color: var(--ink); }
+.colophon kbd {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  padding: 0 5px;
+  margin-right: .2rem;
+}
 
-    .search-engine {
-      position: absolute;
-      right: 0.4rem;
-      top: 50%;
-      transform: translateY(-50%);
-      display: flex;
-      align-items: center;
-      gap: 0.3rem;
-      background: #f0f2f8;
-      border-radius: 8px;
-      padding: 0.3rem 0.55rem;
-      font-size: 0.72rem;
-      color: var(--primary);
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s var(--ease);
-      border: none;
-      letter-spacing: 0.01em;
-    }
+.foot {
+  border-top: 1.5px solid var(--ink);
+  padding: .9rem 0 2rem;
+}
+.foot__in { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; align-items: baseline; }
+.foot__in .sp { margin-left: auto; }
 
-    .search-engine:hover {
-      background: #e4e6f0;
-      transform: translateY(-50%) scale(1.04);
-    }
-
-    /* ── 时钟 ── */
-    .showTime {
-      text-align: center;
-      background: linear-gradient(135deg, #1a1a2e 0%, #2d2d5e 100%);
-      border-radius: 1rem;
-      padding: 1.25rem 1rem;
-      color: #fff;
-      font-size: 1.25rem;
-      font-weight: 600;
-      line-height: 1.7;
-      margin-bottom: 1.75rem;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 8px 32px rgba(26,26,46,0.2);
-    }
-
-    .showTime::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle at 20% 30%, rgba(102,126,234,0.3), transparent 50%),
-        radial-gradient(circle at 80% 70%, rgba(118,75,162,0.2), transparent 50%);
-      pointer-events: none;
-    }
-
-    .showTime > * { position: relative; z-index: 1; }
-
-    .showTime .time-days {
-      font-size: 1.6rem;
-      font-weight: 800;
-      margin-top: 0.15rem;
-      background: linear-gradient(135deg, #f093fb, #4facfe);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      letter-spacing: 0.02em;
-    }
-
-    .showTime .time-digits {
-      font-size: 1.4rem;
-      font-weight: 600;
-      opacity: 0.9;
-      letter-spacing: 0.08em;
-    }
-
-    .showTime .time-date {
-      font-weight: 400;
-      opacity: 0.6;
-      font-size: 0.82rem;
-    }
-
-    /* ── 导航卡片 ── */
-    .nav-card {
-      border-radius: var(--radius);
-      min-height: 100px;
-      position: relative;
-      overflow: hidden;
-      border: none;
-      cursor: pointer;
-      transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), opacity 0.4s var(--ease);
-      will-change: transform;
-    }
-
-    .nav-card.hidden {
-      display: none;
-    }
-
-    /* 装饰光晕 */
-    .nav-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .nav-card:hover {
-      transform: translateY(-4px) scale(1.02);
-      box-shadow:
-        0 12px 36px rgba(0,0,0,0.12),
-        0 0 0 1px rgba(255,255,255,0.1) inset;
-    }
-
-    .nav-card:active {
-      transform: translateY(-1px) scale(0.98);
-    }
-
-    /* 悬停发光边框 */
-    .nav-card::after {
-      content: '';
-      position: absolute;
-      right: -12px;
-      bottom: -12px;
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.08);
-      pointer-events: none;
-      z-index: 1;
-      transition: all 0.4s var(--ease);
-    }
-
-    .nav-card:hover::after {
-      width: 120px;
-      height: 120px;
-      right: -24px;
-      bottom: -24px;
-      background: rgba(255,255,255,0.12);
-    }
-
-    .nav-card a {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0.3rem;
-      z-index: 2;
-    }
-
-    .nav-card p {
-      margin: 0;
-      line-height: 1.3;
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #fff;
-      padding: 0 0.5rem;
-      word-break: break-word;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.15);
-    }
-
-    .nav-card .card-emoji {
-      font-size: 1.6rem;
-      line-height: 1;
-      display: block;
-    }
-
-    /* ── 分区标题 ── */
-    .section-title {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #1a1a2e;
-      margin: 1.75rem 0 0.75rem;
-      padding-left: 0.75rem;
-      border-left: 3px solid var(--primary);
-      transition: opacity 0.3s var(--ease);
-    }
-
-    .section-title.hidden {
-      display: none;
-    }
-
-    .section-title .label {
-      background: linear-gradient(135deg, rgba(102,126,234,0.1), rgba(118,75,162,0.08));
-      color: var(--primary);
-      font-size: 0.68rem;
-      font-weight: 600;
-      padding: 0.15rem 0.55rem;
-      border-radius: 1rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* ── 无结果提示 ── */
-    .no-results {
-      display: none;
-      text-align: center;
-      padding: 3rem 1rem;
-      color: #9ca3af;
-    }
-
-    .no-results.active {
-      display: block;
-      animation: fadeIn 0.3s var(--ease);
-    }
-
-    .no-results .icon {
-      font-size: 2.5rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .no-results p {
-      font-size: 0.95rem;
-      margin: 0;
-    }
-
-    /* ── 仪表盘 ── */
-    #main {
-      width: 100%;
-      max-width: 600px;
-      height: 280px;
-      margin: 1.25rem auto 0;
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: var(--radius);
-      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
-    }
-
-    /* ── 翻转图片 ── */
-    .flip-image {
-      perspective: 1000px;
-      width: min(280px, 80vw);
-      height: min(280px, 80vw);
-      max-height: 280px;
-      margin: 1.25rem auto 0;
-    }
-
-    .flip-image-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      text-align: center;
-      transition: transform 0.6s var(--ease);
-      transform-style: preserve-3d;
-      cursor: pointer;
-      border-radius: var(--radius);
-      overflow: hidden;
-      border: 2px solid #e5e7eb;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
-    }
-
-    .flip-image:hover .flip-image-inner {
-      transform: rotateY(180deg);
-    }
-
-    .flip-image-front,
-    .flip-image-back {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      border-radius: var(--radius);
-    }
-
-    .flip-image-back { transform: rotateY(180deg); }
-
-    .flip-image img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    /* ── 页脚 ── */
-    .footer {
-      text-align: center;
-      margin-top: 2rem;
-      padding: 1.25rem 1rem 0.5rem;
-      color: #b0b4c0;
-      font-size: 0.82rem;
-      border-top: 1px solid rgba(0,0,0,0.04);
-      letter-spacing: 0.02em;
-    }
-
-    /* ── 动画 ── */
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .nav-card.animate {
-      animation: fadeInUp 0.5s var(--ease) both;
-      animation-delay: var(--delay, 0s);
-    }
-
-    .section-title.animate {
-      animation: fadeIn 0.4s var(--ease) both;
-      animation-delay: var(--delay, 0s);
-    }
-
-    /* ── 响应式 ── */
-    @media (max-width: 576px) {
-      .container {
-        padding: 1rem;
-        border-radius: 0 0 0.75rem 0.75rem;
-      }
-      .page-header { padding-bottom: 0.75rem; }
-      .page-logo { width: 36px; height: 36px; font-size: 1.1rem; }
-      .page-title { font-size: 1.1rem; }
-      .search-box { max-width: 100%; min-width: 100%; order: 3; }
-      .search-box input { height: 40px; border-radius: 10px; }
-      .showTime { font-size: 1rem; padding: 1rem 0.75rem; border-radius: 0.75rem; }
-      .showTime .time-days { font-size: 1.3rem; }
-      .showTime .time-digits { font-size: 1.1rem; }
-      .nav-card { min-height: 82px; border-radius: 0.65rem; }
-      .nav-card p { font-size: 0.95rem; }
-      .nav-card .card-emoji { font-size: 1.3rem; }
-      .section-title { font-size: 0.95rem; margin-top: 1.25rem; }
-      #main { height: 220px; }
-      .flip-image { width: 200px; height: 200px; }
-    }
-  </style>
+/* ══════════════ 响应式 ══════════════ */
+@media (max-width: 1199px) {
+  .entries { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .section { grid-template-columns: 180px minmax(0, 1fr); gap: 0 1.5rem; }
+  .deck { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .colophon { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .now { justify-self: stretch; }
+  .section { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  .section__side { flex-direction: row; align-items: baseline; gap: .75rem; }
+  .section__no { font-size: 1.6rem; }
+  .section__name { margin: 0; font-size: 1.3rem; }
+  .section__count { margin: 0 0 0 auto; }
+  .entries { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .entry a { min-height: 86px; padding: .85rem .8rem; }
+  .entry__name { font-size: 1.1rem; }
+  .deck { grid-template-columns: minmax(0, 1fr); }
+  .search { max-width: 100%; }
+  .foot__in .sp { margin-left: 0; }
+}
+@media (max-width: 360px) {
+  .entries { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  .entry a { min-height: 76px; }
+  .entry__name { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .reveal { opacity: 1; translate: none; }
+}
+</style>
 </head>
-
 <body>
-  <div class="top-bar"></div>
 
-  <div class="container">
-    <!-- ── 头部 + 搜索 ── -->
-    <div class="page-header">
-      <div class="page-header-left">
-        <div class="page-logo">🧧</div>
-        <div>
-          <div class="page-title">网址导航</div>
-          <div class="page-subtitle">精心整理的实用网站</div>
-        </div>
+
+<main>
+  <!-- ───────── HERO ───────── -->
+  <section class="hero wrap" aria-label="纪念日、时间与搜索">
+    <p class="anniv">润杰今天<b id="days">----</b>天了</p>
+
+    <form class="search" id="searchForm" role="search" onsubmit="return false">
+      <div class="search__row">
+        <label class="search__key" for="q" aria-label="按 / 聚焦搜索">/</label>
+        <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="输入站名或关键词筛选，回车用 Bing 搜索…">
+        <button class="search__go" type="submit">Bing 搜索 ↵</button>
       </div>
-      <div class="search-box">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input type="text" id="searchInput" placeholder="搜索站点，或回车用 Google 搜索…" autocomplete="off">
-        <button class="search-engine" id="engineBtn" title="切换搜索引擎">Google ▾</button>
+    </form>
+
+    <div class="now">
+      <div class="now__time" aria-label="当前时间">
+        <span id="hh">--</span><i>:</i><span id="mm">--</span><small id="ss">--</small>
       </div>
+      <div class="lab now__meta"><span id="date">----.--.--</span> · <span id="weekday">---</span></div>
     </div>
+  </section>
 
-    <!-- ── 时钟 ── -->
-    <div class="showTime">
-      <div class="time-date">加载中…</div>
-      <div class="time-digits">--:--:--</div>
-      <div class="time-days">✨ 润杰今天 -- 天了哦</div>
-    </div>
-
-    <!-- ═══════════ 影视娱乐 ═══════════ -->
-    <div class="section-title" data-section="影视娱乐">🎬 影视娱乐 <span class="label">8 个站点</span></div>
-
-    <div class="row g-3 mb-3" data-category="影视娱乐">
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#667eea;" data-name="知乎" data-url="https://zhihu.com">
-          <a href="http://www.zhihu.com/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">📖</span><p>知乎</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#f093fb;" data-name="电影天堂" data-url="https://www.dytt8899.com/">
-          <a href="https://www.dytt8899.com/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">🎬</span><p>电影天堂</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#4facfe;" data-name="549.tv" data-url="http://549.tv/">
-          <a href="http://549.tv/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">📺</span><p>549.tv</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#fa709a;" data-name="大米星球" data-url="https://www.novipnoad.net/">
-          <a href="https://www.novipnoad.net/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">⭐</span><p>大米星球</p></a>
-        </div>
-      </div>
-    </div>
-
-    <div class="row g-3 mb-3" data-category="影视娱乐">
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#0eb0c9;" data-name="优酷" data-url="http://www.youku.com/">
-          <a href="http://www.youku.com/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">▶️</span><p>优酷</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#56ab2f;" data-name="菜鸟教程" data-url="https://www.runoob.com/">
-          <a href="https://www.runoob.com/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">📚</span><p>菜鸟教程</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#636e72;" data-name="盒子地窖" data-url="http://www.wmsio.cn/">
-          <a href="http://www.wmsio.cn/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">📦</span><p>盒子地窖</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#eb3349;" data-name="吾爱破解" data-url="https://www.52pojie.cn/">
-          <a href="http://www.52pojie.cn" target="_blank" rel="noopener noreferrer"><span class="card-emoji">💝</span><p>吾爱破解</p></a>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════ 视频音乐 ═══════════ -->
-    <div class="section-title" data-section="视频音乐">🎵 视频音乐 <span class="label">8 个站点</span></div>
-
-    <div class="row g-3 mb-3" data-category="视频音乐">
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#ff9a9e;" data-name="哔哩哔哩 bilibili" data-url="http://www.bilibili.com/">
-          <a href="http://www.bilibili.com/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">📺</span><p>哔哩哔哩</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#a18cd1;" data-name="在线之家" data-url="https://www.zxzjhd.com/">
-          <a href="https://www.zxzjhd.com/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">🎞️</span><p>在线之家</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#2c3e50;" data-name="恩山论坛" data-url="https://www.right.com.cn/forum/">
-          <a href="https://www.right.com.cn/forum/forum.php?mod=forumdisplay&fid=158&filter=typeid&typeid=21" target="_blank" rel="noopener noreferrer"><span class="card-emoji">💻</span><p>恩山论坛</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#2338f1;" data-name="云盘资源" data-url="https://pan666.net/">
-          <a href="https://pan666.net/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">☁️</span><p>云盘资源</p></a>
-        </div>
-      </div>
-    </div>
-
-    <div class="row g-3 mb-3" data-category="视频音乐">
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#ef3473;" data-name="Rutracker" data-url="https://rutracker.org/">
-          <a href="https://rutracker.org/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">🌐</span><p>Rutracker</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#2af598;" data-name="飘花电影" data-url="https://www.piaohua.com/">
-          <a href="https://www.piaohua.com/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">🎬</span><p>飘花电影</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#1a1a2e;" data-name="搜索引擎 Yandex" data-url="https://yandex.com/">
-          <a href="https://yandex.com/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">🔍</span><p>搜索引擎</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#dc143c;" data-name="酷吧影视" data-url="https://www.chok8.vip/">
-          <a href="https://www.chok8.vip/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">🎥</span><p>酷吧影视</p></a>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════ 推荐站点 ═══════════ -->
-    <div class="section-title" data-section="推荐站点">🚀 推荐站点 <span class="label">8 个站点</span></div>
-
-    <div class="row g-3 mb-3" data-category="推荐站点">
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#667eea;" data-name="站点推荐" data-url="https://ayouth.top/">
-          <a href="https://ayouth.top/ayouth/video.html" target="_blank" rel="noopener noreferrer"><span class="card-emoji">🌟</span><p>站点推荐</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#f093fb;" data-name="幺米搜索" data-url="https://www.yaomiso.com/">
-          <a href="https://www.yaomiso.com/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">🔎</span><p>幺米搜索</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#11998e;" data-name="linux.do" data-url="https://linux.do/">
-          <a href="https://linux.do/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">🐧</span><p>linux.do</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#fc4a1a;" data-name="好好看啊" data-url="https://103.194.185.51:51123/">
-          <a href="https://103.194.185.51:51123/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">🎬</span><p>好好看啊</p></a>
-        </div>
-      </div>
-    </div>
-
-    <div class="row g-3 mb-3" data-category="推荐站点">
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#667eea;" data-name="电子书库 z-lib" data-url="https://zh.z-lib.gd/">
-          <a href="https://zh.z-lib.gd/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">📚</span><p>电子书库</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#f093fb;" data-name="茶杯狐狸 cupfox" data-url="https://www.cupfox.ai/">
-          <a href="https://www.cupfox.ai/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">🦊</span><p>茶杯狐狸</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#11998e;" data-name="艾迪影视" data-url="https://www.aidi6.com/">
-          <a href="https://www.aidi6.com/" target="_blank" rel="noopener noreferrer"><span class="card-emoji">🎬</span><p>艾迪影视</p></a>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="nav-card" style="background:#fc4a1a;" data-name="泡椒音乐" data-url="https://pjmp3.de">
-          <a href="https://pjmp3.de" target="_blank" rel="noopener noreferrer"><span class="card-emoji">🎵</span><p>泡椒音乐</p></a>
-        </div>
-      </div>
-    </div>
-
-    <!-- ── 无结果提示 ── -->
-    <div class="no-results" id="noResults">
-      <div class="icon">🔍</div>
-      <p>没有匹配的站点，按回车用搜索引擎试试</p>
-    </div>
-
-    <!-- ═══════════ 仪表盘 ═══════════ -->
-    <div class="section-title">📊 仪表盘</div>
-    <div id="main"></div>
-
-    <!-- ═══════════ 图片展示 ═══════════ -->
-    <div class="section-title">🖼️ 图片展示</div>
-    <div class="flip-image">
-      <div class="flip-image-inner">
-        <div class="flip-image-front">
-          <img src="static/img/bg.jpg" alt="Front image" width="300" height="300" loading="lazy">
-        </div>
-        <div class="flip-image-back">
-          <img src="static/img/gril.jpg" alt="Back image" width="300" height="300" loading="lazy">
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════ 页脚 ═══════════ -->
-    <div class="footer">
-      ✨ 个人网址导航 · 精心整理的实用网站 ✨
+  <!-- ───────── 索引 ───────── -->
+  <div class="wrap" id="index"></div>
+  <div class="wrap">
+    <div class="empty" id="empty">
+      <div class="empty__code">No such entry.</div>
+      <p>目录里没有这一条。按 <b>回车</b> 直接用 Bing 搜索。</p>
     </div>
   </div>
 
-  <!-- ═══════════ 脚本 ═══════════ -->
-  <script>
-    // ── 实时时钟 ──
-    const START_MS = Date.parse('2022/11/04');
-    const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-    const clockEl = document.querySelector('.showTime');
-    const dateEl = clockEl.querySelector('.time-date');
-    const digitsEl = clockEl.querySelector('.time-digits');
-    const daysEl = clockEl.querySelector('.time-days');
+  <!-- ───────── 尾部 ───────── -->
+  <div class="wrap">
+    <section class="deck" aria-label="读数与存档">
+      <div class="panel">
+        <div class="panel__head"><span class="lab"><b>读数</b> — 信号指数</span><span class="lab sp" id="gaugeState">STABLE</span></div>
+        <svg class="gauge" viewBox="0 0 400 236" role="img" aria-label="信号指数仪表盘">
+          <path class="gauge__arc" d="M 50 200 A 150 150 0 0 1 350 200" />
+          <path class="gauge__arc--live" id="gaugeArc" d="M 50 200 A 150 150 0 0 1 350 200" stroke-dasharray="471.2" stroke-dashoffset="235.6" />
+          <g id="gaugeTicks"></g>
+          <line class="gauge__needle" id="needle" x1="200" y1="200" x2="200" y2="70" />
+          <circle class="gauge__hub" cx="200" cy="200" r="6" />
+          <text class="gauge__num" id="gaugeNum" x="200" y="168" text-anchor="middle">50</text>
+          <text class="gauge__lab" x="50" y="228">0</text>
+          <text class="gauge__lab" x="350" y="228" text-anchor="end">100</text>
+        </svg>
+      </div>
 
-    function tick() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = now.getMonth() + 1;
-      const d = now.getDate();
-      const h = String(now.getHours()).padStart(2, '0');
-      const min = String(now.getMinutes()).padStart(2, '0');
-      const s = String(now.getSeconds()).padStart(2, '0');
-      const days = Math.floor((now.getTime() - START_MS) / 86400000);
+      <div class="panel">
+        <div class="panel__head"><span class="lab"><b>存档</b> — 图像两帧</span><span class="lab sp">2022—2026</span></div>
+        <div class="plates">
+          <figure class="plate" style="margin:0">
+            <img src="static/img/bg.jpg" alt="存档图像 A：夜色中的城市剪影" loading="lazy">
+            <figcaption class="plate__tag">PLATE A</figcaption>
+          </figure>
+          <figure class="plate" style="margin:0">
+            <img src="static/img/gril.jpg" alt="存档图像 B：月球上的宇航员与玫瑰" loading="lazy">
+            <figcaption class="plate__tag">PLATE B</figcaption>
+          </figure>
+        </div>
+      </div>
 
-      dateEl.textContent = `${y}年${m}月${d}日 ${WEEKDAYS[now.getDay()]}`;
-      digitsEl.textContent = `${h}:${min}:${s}`;
-      daysEl.textContent = `✨ 润杰今天${days}天了哦`;
-    }
+      <div class="panel colophon">
+        <div class="panel__head"><span class="lab"><b>版权页</b> — COLOPHON</span></div>
+        <dl>
+          <dt>索引</dt><dd>24 条站点，3 个分区，按用途分栏。</dd>
+          <dt>快捷键</dt><dd><kbd>/</kbd>聚焦搜索　<kbd>ESC</kbd>清空　<kbd>↵</kbd>外部搜索</dd>
+          <dt>字体</dt><dd>思源宋体 · Fraunces · JetBrains Mono</dd>
+          <dt>状态</dt><dd>单文件，无脚本依赖，无追踪。</dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+</main>
 
-    tick();
-    setInterval(tick, 1000);
+<footer class="foot">
+  <div class="wrap foot__in">
+    <span class="lab"><b>NAV.INDEX</b> — 自用网址导航</span>
+    <span class="lab">24 条 · 3 个分区</span>
+    <span class="lab sp">LAST REVISED 2026.12.15</span>
+  </div>
+</footer>
 
-    // ── 搜索引擎 ──
-    const engines = [
-      { name: 'Google', url: 'https://www.google.com/search?q=' },
-      { name: '百度', url: 'https://www.baidu.com/s?wd=' },
-      { name: 'Bing', url: 'https://www.bing.com/search?q=' },
-      { name: ' DuckDuckGo', url: 'https://duckduckgo.com/?q=' },
-    ];
-    let currentEngine = parseInt(localStorage.getItem('navEngine') || '0');
-    if (currentEngine >= engines.length) currentEngine = 0;
+<script>
+/* ══════════════ 站点数据（改这里就行） ══════════════ */
+const SECTIONS = [
+  {
+    name: '影视娱乐', en: 'SCREENING',
+    items: [
+      { name: '知乎',       alias: 'zhihu',            url: 'https://www.zhihu.com/',        color: '#667eea' },
+      { name: '电影天堂',   alias: 'dytt movie',       url: 'https://www.dytt8899.com/',     color: '#f093fb' },
+      { name: '549.tv',     alias: '影视',             url: 'http://549.tv/',               color: '#4facfe' },
+      { name: '大米星球',   alias: 'novipnoad',        url: 'https://www.novipnoad.net/',    color: '#fa709a' },
+      { name: '优酷',       alias: 'youku',            url: 'http://www.youku.com/',         color: '#0eb0c9' },
+      { name: '菜鸟教程',   alias: 'runoob',           url: 'https://www.runoob.com/',       color: '#56ab2f' },
+      { name: '盒子地窖',   alias: 'wmsio',            url: 'http://www.wmsio.cn/',          color: '#636e72' },
+      { name: '吾爱破解',   alias: '52pojie',          url: 'https://www.52pojie.cn/',       color: '#eb3349' }
+    ]
+  },
+  {
+    name: '视频音乐', en: 'STREAM / AUDIO',
+    items: [
+      { name: '哔哩哔哩',   alias: 'bilibili b站',     url: 'http://www.bilibili.com/',      color: '#ff8a94' },
+      { name: '在线之家',   alias: 'zxzjhd',           url: 'https://www.zxzjhd.com/',       color: '#a18cd1' },
+      { name: '恩山论坛',   alias: 'right 恩山',       url: 'https://www.right.com.cn/forum/forum.php?mod=forumdisplay&fid=158&filter=typeid&typeid=21', color: '#2c3e50' },
+      { name: '云盘资源',   alias: 'pan666',           url: 'https://pan666.net/',           color: '#2338f1' },
+      { name: 'Rutracker',  alias: 'pt tracker',       url: 'https://rutracker.org/',        color: '#ef3473' },
+      { name: '飘花电影',   alias: 'piaohua',          url: 'https://www.piaohua.com/',      color: '#12b886' },
+      { name: 'Yandex',     alias: '搜索引擎 search',  url: 'https://yandex.com/',           color: '#1a1a2e' },
+      { name: '酷吧影视',   alias: 'chok8',            url: 'https://www.chok8.vip/',        color: '#dc143c' }
+    ]
+  },
+  {
+    name: '推荐站点', en: 'RECOMMENDED',
+    items: [
+      { name: '站点推荐',   alias: 'ayouth',           url: 'https://ayouth.top/ayouth/video.html', color: '#667eea' },
+      { name: '幺米搜索',   alias: 'yaomiso',          url: 'https://www.yaomiso.com/',      color: '#e85fd0' },
+      { name: 'linux.do',   alias: 'linux 论坛',       url: 'https://linux.do/',             color: '#11998e' },
+      { name: '好好看啊',   alias: '影视',             url: 'https://103.194.185.51:51123/', color: '#fc4a1a' },
+      { name: '电子书库',   alias: 'zlib z-lib',       url: 'https://zh.z-lib.gd/',          color: '#7c5cff' },
+      { name: '茶杯狐狸',   alias: 'cupfox',           url: 'https://www.cupfox.ai/',        color: '#f093fb' },
+      { name: '艾迪影视',   alias: 'aidi6',            url: 'https://www.aidi6.com/',        color: '#0b8f7b' },
+      { name: '泡椒音乐',   alias: 'pjmp3 music',      url: 'https://pjmp3.de',              color: '#e8431a' }
+    ]
+  }
+];
 
-    const engineBtn = document.getElementById('engineBtn');
-    function updateEngineBtn() {
-      engineBtn.textContent = engines[currentEngine].name + ' ▾';
-    }
-    updateEngineBtn();
+/* 搜索引擎：固定 Bing */
+const ENGINE = { name: 'Bing', url: 'https://www.bing.com/search?q=' };
 
-    engineBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      currentEngine = (currentEngine + 1) % engines.length;
-      localStorage.setItem('navEngine', currentEngine);
-      updateEngineBtn();
-      doSearch();
+/* ══════════════ 渲染索引 ══════════════ */
+const hostOf = (u) => {
+  try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; }
+};
+/* 卡片底色：直接用站点数据里的 color（原版配色），没写就按序号取备用色 */
+const FALLBACK = ['#667eea', '#f093fb', '#4facfe', '#fa709a', '#0eb0c9', '#56ab2f', '#636e72', '#eb3349'];
+const tint = (i, c) => c || FALLBACK[i % FALLBACK.length];
+const pad2 = (n) => String(n).padStart(2, '0');
+const $ = (id) => document.getElementById(id);
+
+let counter = 0;
+let html = '';
+SECTIONS.forEach((sec, si) => {
+  html += `<section class="section reveal" data-section="${sec.name}">
+    <div class="section__side">
+      <div class="section__no">${pad2(si + 1)}</div>
+      <h2 class="section__name">${sec.name}</h2>
+      <div class="lab section__count">${sec.en} · <b>${pad2(sec.items.length)}</b> 条</div>
+    </div>
+    <div class="entries">`;
+
+  sec.items.forEach((it) => {
+    counter++;
+    const host = hostOf(it.url);
+    const hay = `${it.name} ${it.alias || ''} ${host}`.toLowerCase();
+    html += `<article class="entry reveal" data-hay="${hay}" style="background:${tint(counter - 1, it.color)}">
+      <a href="${it.url}" target="_blank" rel="noopener noreferrer">
+        <span class="entry__no">${pad2(counter)}</span>
+        <span class="entry__name">${it.name}</span>
+      </a>
+    </article>`;
+  });
+
+  html += `</div></section>`;
+});
+$('index').innerHTML = html;
+
+/* ══════════════ 时钟 / 纪念日 ══════════════ */
+const START_MS = Date.parse('2022/11/04');
+const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+function weekOfYear(d) {
+  const start = new Date(d.getFullYear(), 0, 1);
+  return Math.ceil((((d - start) / 86400000) + start.getDay() + 1) / 7);
+}
+function tick() {
+  const now = new Date();
+  $('hh').textContent = pad2(now.getHours());
+  $('mm').textContent = pad2(now.getMinutes());
+  $('ss').textContent = pad2(now.getSeconds());
+  $('date').textContent = `${now.getFullYear()}.${pad2(now.getMonth() + 1)}.${pad2(now.getDate())}`;
+  $('weekday').textContent = `${WEEKDAYS[now.getDay()]} · 第 ${pad2(weekOfYear(now))} 周`;
+  $('days').textContent = Math.floor((now.getTime() - START_MS) / 86400000);
+}
+tick();
+setInterval(tick, 1000);
+
+/* ══════════════ 搜索引擎 ══════════════ */
+function runWebSearch() {
+  const q = $('q').value.trim();
+  if (q) window.open(ENGINE.url + encodeURIComponent(q), '_blank', 'noopener');
+}
+
+/* ══════════════ 筛选 ══════════════ */
+const entries = [...document.querySelectorAll('.entry')];
+const sections = [...document.querySelectorAll('[data-section]')];
+const emptyEl = $('empty');
+
+function filter() {
+  const q = $('q').value.trim().toLowerCase();
+  let hits = 0;
+  const live = new Set();
+  entries.forEach((el) => {
+    const ok = !q || el.dataset.hay.includes(q);
+    el.classList.toggle('is-hidden', !ok);
+    if (ok) { hits++; live.add(el.closest('[data-section]').dataset.section); }
+  });
+  sections.forEach((s) => s.classList.toggle('is-hidden', !live.has(s.dataset.section)));
+  emptyEl.classList.toggle('on', hits === 0);
+}
+
+const input = $('q');
+input.addEventListener('input', filter);
+$('searchForm').addEventListener('submit', (e) => { e.preventDefault(); runWebSearch(); });
+document.addEventListener('keydown', (e) => {
+  const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
+  if (e.key === '/' && !typing) { e.preventDefault(); input.focus(); input.select(); }
+  if (e.key === 'Escape') { input.value = ''; input.blur(); filter(); }
+});
+
+/* ══════════════ 仪表盘 ══════════════ */
+(function gauge() {
+  const NS = 'http://www.w3.org/2000/svg';
+  const g = $('gaugeTicks');
+  for (let i = 0; i <= 50; i++) {
+    const major = i % 5 === 0;
+    const a = Math.PI + (i / 50) * Math.PI;
+    const r1 = major ? 118 : 128, r2 = 138;
+    const line = document.createElementNS(NS, 'line');
+    line.setAttribute('x1', (200 + Math.cos(a) * r1).toFixed(2));
+    line.setAttribute('y1', (200 + Math.sin(a) * r1).toFixed(2));
+    line.setAttribute('x2', (200 + Math.cos(a) * r2).toFixed(2));
+    line.setAttribute('y2', (200 + Math.sin(a) * r2).toFixed(2));
+    line.setAttribute('class', major ? 'gauge__tick--major' : 'gauge__tick');
+    g.appendChild(line);
+  }
+
+  const ARC = 471.2;
+  let value = 50;
+  const apply = (v) => {
+    $('needle').style.transform = `rotate(${-90 + v * 1.8}deg)`;
+    $('gaugeArc').setAttribute('stroke-dashoffset', (ARC * (1 - v / 100)).toFixed(1));
+    $('gaugeNum').textContent = Math.round(v);
+    $('gaugeState').textContent = v > 78 ? 'PEAK' : v < 25 ? 'LOW' : 'STABLE';
+  };
+  apply(value);
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let target = 50;
+  setInterval(() => { target = Math.max(12, Math.min(94, target + (Math.random() * 26 - 13))); }, 2600);
+  (function step() {
+    value += (target - value) * 0.07;
+    if (Math.abs(target - value) > 0.05) apply(value);
+    requestAnimationFrame(step);
+  })();
+})();
+
+/* ══════════════ 入场编排 ══════════════ */
+(function reveal() {
+  const targets = [...document.querySelectorAll('.reveal')];
+  if (!('IntersectionObserver' in window) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    targets.forEach((el) => el.classList.add('in'));
+    return;
+  }
+  const io = new IntersectionObserver((list) => {
+    list.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      const sibs = [...el.parentElement.children].filter((c) => c.classList.contains('reveal'));
+      el.style.setProperty('--d', `${Math.min(sibs.indexOf(el), 10) * 22}ms`);
+      el.classList.add('in');
+      io.unobserve(el);
     });
-
-    // ── 搜索功能 ──
-    const searchInput = document.getElementById('searchInput');
-    const navCards = document.querySelectorAll('.nav-card');
-    const sectionTitles = document.querySelectorAll('.section-title');
-    const noResults = document.getElementById('noResults');
-
-    function doSearch() {
-      const query = searchInput.value.trim().toLowerCase();
-
-      if (!query) {
-        // 清空搜索，恢复所有
-        navCards.forEach(card => card.classList.remove('hidden'));
-        sectionTitles.forEach(title => title.classList.remove('hidden'));
-        noResults.classList.remove('active');
-        return;
-      }
-
-      // 检查是否是搜索引擎跳转（没有匹配到站点时）
-      let visibleCount = 0;
-      const visibleSections = new Set();
-
-      navCards.forEach(card => {
-        const name = (card.getAttribute('data-name') || '').toLowerCase();
-        const match = name.includes(query);
-        card.classList.toggle('hidden', !match);
-        if (match) {
-          visibleCount++;
-          const category = card.closest('[data-category]')?.getAttribute('data-category');
-          if (category) visibleSections.add(category);
-        }
-      });
-
-      // 显示/隐藏分区标题
-      sectionTitles.forEach(title => {
-        const section = title.getAttribute('data-section');
-        if (section) {
-          title.classList.toggle('hidden', !visibleSections.has(section));
-        }
-      });
-
-      // 无结果提示
-      noResults.classList.toggle('active', visibleCount === 0);
-    }
-
-    searchInput.addEventListener('input', doSearch);
-
-    searchInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        const query = searchInput.value.trim();
-        if (query) {
-          window.open(engines[currentEngine].url + encodeURIComponent(query), '_blank');
-        }
-      }
-    });
-
-    // 快捷键：/ 聚焦搜索，Escape 清空
-    document.addEventListener('keydown', (e) => {
-      if (e.key === '/' && document.activeElement !== searchInput) {
-        e.preventDefault();
-        searchInput.focus();
-      }
-      if (e.key === 'Escape') {
-        searchInput.value = '';
-        searchInput.blur();
-        doSearch();
-      }
-    });
-
-    // ── ECharts 仪表盘 ──
-    window.addEventListener('DOMContentLoaded', () => {
-      const chartEl = document.getElementById('main');
-      if (!chartEl || typeof echarts === 'undefined') return;
-
-      const myChart = echarts.init(chartEl);
-      myChart.setOption({
-        tooltip: { formatter: '{a} <br/>{b} : {c}%' },
-        series: [{
-          name: 'Pressure',
-          type: 'gauge',
-          progress: { show: true },
-          detail: { valueAnimation: true, formatter: '{value}' },
-          data: [{ value: 50, name: 'SCORE' }]
-        }]
-      });
-
-      window.addEventListener('resize', () => myChart.resize());
-    });
-
-    // ── 入场动画 IntersectionObserver ──
-    const animateTargets = [...document.querySelectorAll('.nav-card, .section-title')];
-    animateTargets.forEach((el, i) => el.style.setProperty('--delay', `${i * 0.04}s`));
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('animate');
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-      animateTargets.forEach(el => observer.observe(el));
-    } else {
-      animateTargets.forEach(el => el.classList.add('animate'));
-    }
-  </script>
+  }, { threshold: 0.05, rootMargin: '0px 0px -10px 0px' });
+  targets.forEach((el) => io.observe(el));
+})();
+</script>
 </body>
-
 </html>
